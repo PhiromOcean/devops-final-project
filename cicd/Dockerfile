@@ -1,26 +1,23 @@
 # ---------- Stage 1: Build ----------
-# Image with Maven + JDK 21 to compile and package the app
 FROM maven:3.9-eclipse-temurin-21 AS build
-WORKDIR /src
+WORKDIR /app
 
-# Copy pom.xml first so dependencies are cached between builds
+# Download dependencies first so Docker can cache them
 COPY pom.xml .
 RUN mvn -B -q dependency:go-offline
 
-# Copy source code and build the war (tests run in the CI pipeline, not here)
+# Copy source and build the .war (tests run in the Jenkins Test stage)
 COPY src ./src
-RUN mvn -B -q package -DskipTests
+RUN mvn -B clean package -DskipTests
 
 # ---------- Stage 2: Run ----------
-# Small image with only the Java 21 runtime (no Maven, no source code)
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:21-jre
 WORKDIR /app
 
-# Run as a non-root user for security
-RUN addgroup -S app && adduser -S app -G app
+# Run as a non-root user
+RUN useradd -r -u 1001 spring
+COPY --from=build /app/target/*.war app.war
+USER spring
 
-COPY --from=build /src/target/*.war app.war
-
-USER app
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.war"]
