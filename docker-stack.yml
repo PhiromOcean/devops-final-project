@@ -1,0 +1,24 @@
+services:
+  demo-spring:
+    # CHANGE your-dockerhub-username (lowercase). Jenkins passes IMAGE_TAG.
+    image: promphirom/devops-final-project:${IMAGE_TAG:-latest}
+    ports:
+      - "8080:8080"
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+        max_attempts: 3
+      update_config:
+        parallelism: 1
+        delay: 10s
+        order: start-first
+        failure_action: rollback
+      rollback_config:
+        parallelism: 1
+    networks:
+      - app-net
+
+networks:
+  app-net:
+    driver: overlay
