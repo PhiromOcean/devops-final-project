@@ -6,7 +6,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class HelloController {
 
-    private static final String VERSION = "v1.2.1";
+    private static final String VERSION = "v1.2.2";
 
     @GetMapping("/")
     public String hello() {
